@@ -1,136 +1,228 @@
 # Reload the config with prefix + R (capital).
 # prefix + r is given to tmux-resurrect, the common convention, so the two
 # do not fight over the same key.
-unbind r
-unbind R
-bind R source-file ~/.tmux.conf
-# The executables live in each plugin's scripts/ dir, not tpm's bin/.
-bind r run-shell '~/.tmux/plugins/tmux-resurrect/scripts/restore.sh'
+# --- General settings -------------------------------------------------------
 
 set -g default-terminal "tmux-256color"
 
 setw -g mode-keys vi
-setw -g status-keys vi
+set -g status-keys vi
 
-# --- Sensible defaults -----------------------------------------------------
-# mouse: scroll + pane selection without reaching for the mouse.
+# Mouse support for scrolling, selection and pane resizing.
 set -g mouse on
 
-# history-limit: the default 2000 lines is very little scrollback.
+# Increase scrollback history.
 set -g history-limit 50000
 
-# focus-events: shells redraw their prompt when a pane gains/loses focus.
+# Notify applications when panes gain or lose focus.
 set -g focus-events on
 
-# set-clipboard: OSC 52 clipboard integration.
+# OSC 52 clipboard integration.
 set -g set-clipboard on
 
-# renumber-windows: keep window numbers contiguous after closing one.
+# Keep window numbers contiguous.
 set -g renumber-windows on
 
-# detach-on-destroy: closing the final window detaches instead of ending the
-# session (and, with continuum, instead of killing it).
+# Switch to another session when the current session is destroyed,
+# if another session exists.
 set -g detach-on-destroy off
 
-# allow-passthrough: let programs pass through escape sequences so they can
-# draw natively (lazygit, fzf, and similar).
+# Allow applications to pass through terminal escape sequences.
 set -g allow-passthrough on
 
-# escape-time: the 500ms default makes <Esc> feel laggy inside vim.
-# 10ms still accommodates slow terminals sending meta key sequences.
-set -g escape-time 10
+# Reduce Escape key latency in Vim and Neovim.
+set -s escape-time 10
 
-# repeat-time: a little more forgiving when holding the prefix.
+# Allow repeated prefix-based commands.
 set -g repeat-time 600
 
-# 1-based numbering, to match the prefix+h/j/k/l pane focus keys below.
+# Start window and pane numbering at 1.
 set -g base-index 1
 setw -g pane-base-index 1
 
-set -g @tpm_plugins 'tpm'
-if "test ! -d ~/.tmux/plugins/tpm" \
-   "run 'git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm && ~/.tmux/plugins/tpm/bin/install_plugins'"
+# --- Terminal capabilities --------------------------------------------------
 
-# NOTE: `set -ga` is deliberately NOT used here. tmux concatenates appended
-# user-option values without a separator, which would produce one bogus plugin
-# name and stop tpm from sourcing anything.
-set -g @plugin 'tmux-plugins/tpm'
-# vim-tmux-navigator is fully removed (nvim spec, vim Plug, and the tpm copy).
-# Use prefix+h/j/k/l for tmux pane focus, and Ctrl+W+h/j/k/l in vim for vim
-# split focus (both native, no plugin).
-set -g @plugin 'dracula/tmux'
-# Session persistence: resurrect saves/restores panes, layout and working dirs;
-# continuum auto-saves on exit and restores on tmux start.
-set -g @plugin 'tmux-plugins/tmux-resurrect'
-set -g @plugin 'tmux-plugins/tmux-continuum'
+# Preserve tmux's built-in terminal feature detection.
+# Explicit array indexes prevent duplicate entries on configuration reload.
 
+# Windows Terminal, VS Code, Termux and other xterm-compatible terminals.
+set -s terminal-features[100] 'xterm-256color:RGB'
 
-set -g @dracula-show-powerline true
-set -g @dracula-show-flags true
-set -g @dracula-day-month true
-set -g @dracula-fixed-location "Manila"
-set -g @dracula-show-fahrenheit false
-set -g @dracula-plugins "custom:weather_humidity.sh network-public-ip time"
-set -g @dracula-show-left-icon session
-set -g @dracula-left-icon-padding 1
-set -g @dracula-battery-label "Battery"
-set -g @dracula-border-contrast true
-set -g @dracula-cpu-usage-label "CPU"
-set -g status-position bottom
+# Alacritty.
+set -s terminal-features[101] '*alacritty*:RGB:extkeys'
 
-# Extended-keyboard (CSI-u) support — conditional on terminal type.
-# tmux's extended-keys is a global option that sends modifyOtherKeys sequences
-# to ALL terminals. VS Code's xterm.js partially implements it and produces
-# hex-garbage input in apps like Opencode. So we only enable it for alacritty.
-set -g -a terminal-features '*alacritty*:extkeys'
-# Windows Terminal (WSL) reports xterm-256color; declare 24-bit color so
-# Dracula's hex colors render exactly as intended. The leading comma separates
-# this entry from the alacritty one above when tmux concatenates appended values.
-set -g -a terminal-features ',xterm-256color:RGB'
-if-shell 'echo "#{client_termtype}" | grep -qi alacritty' \
-    'set -g extended-keys on ; set -g extended-keys-format csi-u' \
-    'set -g extended-keys off'
+# Kitty.
+set -s terminal-features[102] '*kitty*:RGB:extkeys'
 
-run '~/.tmux/plugins/tpm/tpm'
+# WezTerm.
+set -s terminal-features[103] '*wezterm*:RGB:extkeys'
 
-# vim-tmux-navigator is not installed; see the note above.
+# Foot.
+set -s terminal-features[104] '*foot*:RGB:extkeys'
+
+# Nested tmux sessions.
+set -s terminal-features[105] 'tmux-256color:RGB'
+
+# --- Extended keyboard protocols --------------------------------------------
+
+# Extended keys are a server-wide setting, not a per-client setting.
+#
+# Keep disabled by default to avoid compatibility problems with
+# VS Code, Termux and applications such as OpenCode.
+#
+# Enable manually when needed in a compatible terminal.
+
+set -s extended-keys off
+set -s extended-keys-format csi-u
+
+# Prefix + E: Toggle extended keyboard support.
+bind E if-shell -F '#{==:#{extended-keys},off}' \
+    'set -s extended-keys on; display-message "Extended keys enabled"' \
+    'set -s extended-keys off; display-message "Extended keys disabled"'
+
+# --- Configuration reload ---------------------------------------------------
+
+# Prefix + R: Reload configuration.
+# Prefix + r: Restore session using tmux-resurrect.
+
+unbind r
+unbind R
+
+bind R source-file ~/.tmux.conf \; \
+    display-message "Configuration reloaded"
+
+# --- Pane navigation --------------------------------------------------------
+
+# Remove root-level bindings left by older configurations.
+# Preserve normal Ctrl+h/j/k/l behavior in shells and editors.
 
 unbind-key -n C-h
 unbind-key -n C-j
 unbind-key -n C-k
 unbind-key -n C-l
 
-# Prefix + h/j/k/l: focus pane in direction (vim-style)
+# Prefix + h/j/k/l: Vim-style pane navigation.
+
 bind-key -r -T prefix h select-pane -L
 bind-key -r -T prefix j select-pane -D
 bind-key -r -T prefix k select-pane -U
 bind-key -r -T prefix l select-pane -R
 
-# Ctrl+h/j/k are intentionally NOT bound at root level — passed through to shell
-# for normal backspace/Ctrl+J/Ctrl+K behavior. Pane focus is prefix+h/j/k/l only.
+# Prefix + H/J/K/L: Resize panes.
 
+bind-key -r H resize-pane -L 5
+bind-key -r J resize-pane -D 5
+bind-key -r K resize-pane -U 5
+bind-key -r L resize-pane -R 5
 
+# --- Pane and window creation ----------------------------------------------
 
-# panes
-# Dracula palette, so the borders sit with the dracula status theme above
-# instead of fighting it with raw red/yellow.
-set -g pane-border-indicator 'both'
-set -g pane-border-status 'top'
-set -g pane-border-style 'fg=#6272a4'
-set -g pane-active-border-style 'fg=#50fa7b'
+# Preserve the current working directory when creating panes or windows.
 
-# status bar (dracula-tmux paints most of this; this covers the rest)
-set -g status-style 'fg=#6272a4 bg=#282a36'
+bind-key % split-window -h -c "#{pane_current_path}"
+bind-key '"' split-window -v -c "#{pane_current_path}"
 
-# messages
-set -g message-style 'fg=#f1fa8c bg=#282a36 bold'
+# Alternative split shortcuts.
+bind-key | split-window -h -c "#{pane_current_path}"
+bind-key - split-window -v -c "#{pane_current_path}"
 
-# --- Copy mode -------------------------------------------------------------
-# No bindings needed here. `mode-keys vi` above switches to the copy-mode-vi
-# key table, whose defaults already provide /, ?, n, N and q.
-# Do NOT re-add `search-forward` and friends as plain bindings: they are
-# copy-mode commands and must be dispatched via `send-keys -X`, otherwise tmux
-# reports "unknown command".
+bind-key c new-window -c "#{pane_current_path}"
 
+# --- Copy mode --------------------------------------------------------------
 
+# Vi-style copy-mode bindings.
+# Native search bindings (/, ?, n, N and q) remain unchanged.
 
+bind-key -T copy-mode-vi v send-keys -X begin-selection
+bind-key -T copy-mode-vi V send-keys -X select-line
+bind-key -T copy-mode-vi y send-keys -X copy-selection-and-cancel
+bind-key -T copy-mode-vi C-v send-keys -X rectangle-toggle
+
+# --- Pane appearance --------------------------------------------------------
+
+# Dracula palette.
+
+set -g pane-border-indicator both
+set -g pane-border-lines heavy
+set -g pane-border-status top
+
+set -g pane-border-style 'fg=#6272a4,bg=#352540,bold'
+set -g pane-active-border-style 'fg=#50fa7b,underscore,overline'
+
+# Display pane index and current command.
+set -g pane-border-format ' #{pane_index} #{pane_current_command} '
+
+# --- Status bar -------------------------------------------------------------
+
+set -g status on
+set -g status-position bottom
+set -g status-interval 5
+
+set -g status-style 'fg=#6272a4,bg=#282a36'
+
+# --- Messages ---------------------------------------------------------------
+
+set -g message-style 'fg=#f1fa8c,bg=#282a36,bold'
+set -g message-command-style 'fg=#f1fa8c,bg=#282a36'
+
+# --- Plugins ----------------------------------------------------------------
+
+# TPM reads individual @plugin declarations from this configuration file.
+
+set -g @plugin 'tmux-plugins/tpm'
+set -g @plugin 'dracula/tmux'
+set -g @plugin 'tmux-plugins/tmux-resurrect'
+set -g @plugin 'tmux-plugins/tmux-continuum'
+
+# vim-tmux-navigator is intentionally excluded.
+#
+# Tmux pane navigation: Prefix + h/j/k/l
+# Vim split navigation: Ctrl+w + h/j/k/l
+
+# --- Dracula theme ----------------------------------------------------------
+
+set -g @dracula-show-powerline true
+set -g @dracula-show-flags true
+set -g @dracula-day-month true
+set -g @dracula-show-fahrenheit false
+
+set -g @dracula-plugins "custom:weather_humidity.sh network-public-ip time"
+
+set -g @dracula-show-left-icon session
+set -g @dracula-left-icon-padding 1
+set -g @dracula-battery-label "Battery"
+set -g @dracula-border-contrast true
+set -g @dracula-cpu-usage-label "CPU"
+
+# --- Session persistence ----------------------------------------------------
+
+# Save pane contents along with session layouts and working directories.
+set -g @resurrect-capture-pane-contents 'on'
+
+# Restore Vim and Neovim sessions when session files are available.
+set -g @resurrect-strategy-vim 'session'
+set -g @resurrect-strategy-nvim 'session'
+
+# Prefix + Ctrl+s: Save session.
+# Prefix + Ctrl+r or r: Restore session.
+
+set -g @resurrect-save 'C-s'
+set -g @resurrect-restore 'C-r r'
+
+# Restore saved sessions when the tmux server starts.
+set -g @continuum-restore 'on'
+
+# Automatically save sessions every 10 minutes.
+set -g @continuum-save-interval '10'
+
+# --- TPM bootstrap ----------------------------------------------------------
+
+# Install TPM and declared plugins if TPM is missing.
+
+if-shell 'test ! -d "$HOME/.tmux/plugins/tpm"' \
+    'run-shell "git clone https://github.com/tmux-plugins/tpm \"$HOME/.tmux/plugins/tpm\" && \"$HOME/.tmux/plugins/tpm/bin/install_plugins\""'
+
+# Initialize TPM.
+# This must remain at the bottom of the configuration.
+
+run-shell '~/.tmux/plugins/tpm/tpm'
