@@ -14,7 +14,8 @@ fi
 
 # Re-run PlugInstall only when the vimrc (and therefore the plugin list)
 # changed, or when it has never completed successfully.
-MARKER="${HOME}/.cache/vim-plug-installed"
+MARKER="${HOME}/.cache/vim-plug-verified-v2"
+LOG="${HOME}/.cache/vim-plug-install.log"
 CURRENT_HASH="$(cksum "$HOME/.vimrc" | awk '{print $1}')"
 if [ -f "$MARKER" ] && [ "$(cat "$MARKER")" = "$CURRENT_HASH" ]; then
     echo "plugins already installed; skipping PlugInstall"
@@ -22,12 +23,16 @@ if [ -f "$MARKER" ] && [ "$(cat "$MARKER")" = "$CURRENT_HASH" ]; then
 fi
 
 echo "running PlugInstall..."
-# `vim -E -s` often exits non-zero even after PlugInstall completed, so record
-# the attempt regardless and rely on the vimrc hash to decide future runs.
-if ! vim -E -s -c "PlugInstall --sync" -c "qa" 2>/dev/null; then
-    echo "PlugInstall returned a non-zero exit code; assuming completion" >&2
-fi
+# Keep the diagnostic output and never record a failed attempt as success.
+# Retry on the next apply; Vim plugins are optional for applying dotfiles.
 mkdir -p "$(dirname "$MARKER")"
+: > "$LOG"
+if ! vim -E -s -V1"$LOG" -c "PlugInstall --sync" \
+    -c 'if !exists("g:plugs") || empty(g:plugs) || !empty(filter(copy(g:plugs), "!isdirectory(v:val.dir . \"/.git\")")) | cquit | endif' \
+    -c "qa!" >>"$LOG" 2>&1; then
+    echo "warning: Vim plugin installation could not be verified; see $LOG. Will retry on next apply." >&2
+    exit 0
+fi
 printf '%s\n' "$CURRENT_HASH" > "$MARKER"
 
 echo "plugin installation done"

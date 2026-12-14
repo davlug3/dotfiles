@@ -1,12 +1,16 @@
 {{- if ne .chezmoi.os "windows" -}}
+{{- if env "TERMUX_VERSION" -}}
+#!{{ env "PREFIX" }}/bin/bash
+{{- else -}}
 #!/usr/bin/env bash
+{{ end }}
 # Keep the tracked hooks/ (gitleaks pre-commit guard) active on this repo.
 # core.hooksPath lives in .git/config, which git never syncs by design,
 # so this script re-applies it on every `chezmoi apply`. Idempotent: only
 # writes when the value actually differs.
 set -e
 
-REPO="{{ .chezmoi.sourceDir }}"
+REPO={{ .chezmoi.sourceDir | quote }}
 if [ -d "$REPO/.git" ]; then
     CURRENT="$(git -C "$REPO" config --get core.hooksPath || true)"
     if [ "$CURRENT" != "hooks" ]; then

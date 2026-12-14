@@ -208,6 +208,8 @@ endif
 if !has('nvim')
 try
 	colorscheme PaperColor
+catch /^Vim\%((\a\+)\)\=:E185:/
+	" The theme may not be installed on first startup.
 endtry
 endif
 

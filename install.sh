@@ -139,7 +139,7 @@ main() {
         if [ ! -d "$SOURCE_DIR" ]; then
             chezmoi init --apply "$local_repo"
         elif git -C "$SOURCE_DIR" remote get-url origin 2>/dev/null | grep -q 'davlug3/dotfiles'; then
-            chezmoi update || chezmoi apply
+            chezmoi update
         else
             chezmoi apply
         fi
@@ -147,7 +147,7 @@ main() {
         if [ ! -d "$SOURCE_DIR" ]; then
             chezmoi init --apply davlug3/dotfiles
         elif git -C "$SOURCE_DIR" remote get-url origin 2>/dev/null | grep -q 'davlug3/dotfiles'; then
-            chezmoi update || chezmoi apply
+            chezmoi update
         else
             chezmoi apply
         fi
