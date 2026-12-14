@@ -27,7 +27,8 @@ echo "running PlugInstall..."
 # Retry on the next apply; Vim plugins are optional for applying dotfiles.
 mkdir -p "$(dirname "$MARKER")"
 : > "$LOG"
-if ! vim -E -s -V1"$LOG" -c "PlugInstall --sync" \
+# Silent Ex mode skips the default vimrc. Load it explicitly and disable vi mode.
+if ! vim -N -u "$HOME/.vimrc" -i NONE -n -E -s -V1"$LOG" -c "PlugInstall --sync" \
     -c 'if !exists("g:plugs") || empty(g:plugs) || !empty(filter(copy(g:plugs), "!isdirectory(v:val.dir . \"/.git\")")) | cquit | endif' \
     -c "qa!" >>"$LOG" 2>&1; then
     echo "warning: Vim plugin installation could not be verified; see $LOG. Will retry on next apply." >&2
