@@ -1,28 +1,42 @@
 #!/usr/bin/env bash
 
-set -e
+set -eo pipefail
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
-# Single source of truth for package installs lives in installers/.
-# Runs installers/<name>.sh from the local clone when present,
-# otherwise fetches it from GitHub (curl-pipe bootstrap mode).
-# Set DOTFILES_REF to a branch, tag, or commit SHA to pin installers
-# to the same ref as the outer script (bypasses main CDN cache).
+# Installers depend on sibling handler and manifest files. Never pipe a child
+# installer into bash: BASH_SOURCE is unset when bash reads standard input.
 : "${DOTFILES_REF:=main}"
-REPO_RAW="https://raw.githubusercontent.com/davlug3/dotfiles/${DOTFILES_REF}/installers"
+REPO_URL="https://github.com/davlug3/dotfiles.git"
+REPO_DIR=""
+BOOTSTRAP_DIR=""
+
+resolve_local_repo() {
+    local script="${BASH_SOURCE[0]:-}" candidate
+    if [[ -n "$script" && -f "$script" ]]; then
+        candidate="$(cd "$(dirname "$script")" && pwd)"
+        if [[ -f "$candidate/handlers/package_handler.sh" && -f "$candidate/manifest/dependencies.yaml" && -d "$candidate/installers" ]]; then
+            REPO_DIR="$candidate"
+        fi
+    fi
+    return 0
+}
+
+prepare_installers() {
+    [[ -n "$REPO_DIR" ]] && return 0
+    BOOTSTRAP_DIR="$(mktemp -d)"
+    trap 'rm -rf -- "$BOOTSTRAP_DIR"' EXIT
+    echo ">>> fetching installer files (${DOTFILES_REF})..."
+    git -C "$BOOTSTRAP_DIR" init -q
+    git -C "$BOOTSTRAP_DIR" fetch -q --depth 1 "$REPO_URL" "$DOTFILES_REF"
+    git -C "$BOOTSTRAP_DIR" checkout -q --detach FETCH_HEAD
+    REPO_DIR="$BOOTSTRAP_DIR"
+}
+
 run_installer() {
     local name="$1"
-    if [ -f "$PWD/installers/${name}.sh" ]; then
-        bash "$PWD/installers/${name}.sh"
-    elif have curl; then
-        curl -fsSL "${REPO_RAW}/${name}.sh" | bash
-    elif have wget; then
-        wget -qO- "${REPO_RAW}/${name}.sh" | bash
-    else
-        echo "error: need curl or wget to fetch ${name} installer" >&2
-        exit 1
-    fi
+    prepare_installers
+    bash "$REPO_DIR/installers/${name}.sh"
 }
 
 # Install a system package using the first available package manager.
@@ -48,6 +62,7 @@ install_neovim() {
     fi
     echo ">>> ensuring neovim..."
     run_installer install-nvim
+    have nvim || { echo "error: neovim was not installed" >&2; return 1; }
 }
 
 
@@ -58,6 +73,7 @@ install_starship() {
     fi
     echo ">>> ensuring starship..."
     run_installer install-starship
+    have starship || { echo "error: starship was not installed" >&2; return 1; }
 }
 
 # Ensure prerequisites for a brand-new machine are present:
@@ -91,7 +107,9 @@ install_chezmoi() {
         return
     fi
 
-    if have curl; then
+    if [[ -n "${TERMUX_VERSION:-}" || "${PREFIX:-}" == */com.termux/files/usr ]]; then
+        pkg install -y chezmoi
+    elif have curl; then
         sh -c "$(curl -fsSL https://get.chezmoi.io)" -- -b "$HOME/.local/bin"
     elif have wget; then
         sh -c "$(wget -qO- https://get.chezmoi.io)" -- -b "$HOME/.local/bin"
@@ -102,8 +120,9 @@ install_chezmoi() {
 }
 
 main() {
-    local local_repo=false
-    [ -f "$PWD/install.sh" ] && local_repo=true
+    local local_repo=""
+    resolve_local_repo
+    local_repo="$REPO_DIR"
 
     print_banner
 
@@ -113,11 +132,12 @@ main() {
 
     install_dependencies
     install_chezmoi
+    have chezmoi || { echo "error: chezmoi was not installed" >&2; exit 1; }
 
     SOURCE_DIR="${HOME}/.local/share/chezmoi"
-    if $local_repo; then
+    if [[ -n "$local_repo" ]]; then
         if [ ! -d "$SOURCE_DIR" ]; then
-            chezmoi init --apply "$PWD"
+            chezmoi init --apply "$local_repo"
         elif git -C "$SOURCE_DIR" remote get-url origin 2>/dev/null | grep -q 'davlug3/dotfiles'; then
             chezmoi update || chezmoi apply
         else

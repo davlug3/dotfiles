@@ -1,4 +1,4 @@
-{{- if eq .chezmoi.os "android" -}}
+{{- if or (eq .chezmoi.os "android") (env "TERMUX_VERSION") -}}
 #!/data/data/com.termux/files/usr/bin/env bash
 # Install Termux-specific dependencies for development.
 # Only missing packages are installed, so re-runs are cheap and idempotent.
@@ -7,6 +7,8 @@ set -Eeuo pipefail
 PACKAGES=(
   git
   ripgrep
+  tree-sitter
+  vim
   clang
   make
   openssl

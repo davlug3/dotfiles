@@ -17,6 +17,8 @@ log_warn() { printf 'warning: %s\n' "$*" >&2; }
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
+is_termux() { [[ -n "${TERMUX_VERSION:-}" || "${PREFIX:-}" == */com.termux/files/usr ]]; }
+
 # Map manifest package names to the executable that proves installation.
 binary_for_package() {
     case "$1" in
@@ -311,8 +313,7 @@ install_neovim() (
     esac
 
     local current
-    current="$(nvim --version 2>/dev/null | head -n 1 \
-        | sed -nE 's/^NVIM[[:space:]]+v?([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')"
+    current="$(nvim --version 2>/dev/null | sed -nE '1s/^NVIM[[:space:]]+v?([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' || true)"
     if [[ "$current" == "$version_number" ]]; then
         log_info "neovim ${version_number} already installed"
         exit 0
@@ -439,6 +440,28 @@ install_package() {
         return 1
     fi
 
+    # Android uses Bionic, not desktop Linux glibc. Use Termux-native builds.
+    # The repository package version takes precedence over desktop version pins.
+    if is_termux && [[ "$type" == "standalone-binary" || "$type" == "pkg-manager" ]]; then
+        local native="$package" bin
+        [[ "$package" == "tree-sitter-cli" ]] && native="tree-sitter"
+        bin="$(binary_for_package "$package")"
+        if have "$bin" && "$bin" --version >/dev/null 2>&1; then
+            log_info "${package} already installed; skipping"
+            return 0
+        fi
+        if ! have pkg; then
+            log_warn "${package}: Termux pkg command not found"
+            return 1
+        fi
+        pkg install -y "$native" || return 1
+        if ! have "$bin" || ! "$bin" --version >/dev/null 2>&1; then
+            log_warn "${package}: native package installed but executable failed verification"
+            return 1
+        fi
+        return 0
+    fi
+
     if package_installed "$package" "$type" "$version"; then
         log_info "${package} already installed; skipping"
         return 0
@@ -488,7 +511,7 @@ parse_manifest() {
         next
     }
     /^[[:space:]]+type:/    { type = $2; next }
-    /^[[:space:]]+version:/ { version = $2; next }
+    /^[[:space:]]+version:/ { version = $2; gsub(/^"|"$/, "", version); next }
     /^[[:space:]]+url:/ {
         sub(/^[[:space:]]+url:[[:space:]]*/, "")
         gsub(/^"|"$/, "")

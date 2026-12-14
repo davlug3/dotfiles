@@ -40,4 +40,5 @@ if process_manifest "$MANIFEST_PATH" starship; then
     echo -e "\n\e[32m[SUCCESS]\e[0m Dependency management run complete for Starship."
 else
     echo -e "\n\e[31m[FAILURE]\e[0m Failed to run dependency handler. Check logs above." >&2
+    exit 1
 fi
