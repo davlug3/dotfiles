@@ -16,16 +16,7 @@ return {
 
       -- Install parsers on demand as needed
       -- Add parsers here only if you use them frequently
-      local parsers = {
-        'lua',
-        'vim',
-        'vimdoc',
-        'query',
-        'markdown',
-        'markdown_inline',
-        'dart',
-        'yaml',
-      }
+      local parsers = require('config.ide_packs').parsers()
 
       -- Try to install common parsers if missing (non-blocking)
       pcall(function()

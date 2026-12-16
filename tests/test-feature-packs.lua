@@ -1,0 +1,17 @@
+local base = assert(vim.env.DOTFILES_TEST_DIR)
+local repo = assert(vim.env.DOTFILES_TEST_REPO)
+vim.opt.runtimepath:prepend(base)
+local features = require('config.features')
+assert(features.nvim and features.flutter and features.python)
+assert(not features.web and not features.lilypond)
+local packs = require('config.ide_packs')
+assert(vim.tbl_contains(packs.parsers(), 'dart'))
+assert(vim.tbl_contains(packs.parsers(), 'python'))
+assert(not vim.tbl_contains(packs.parsers(), 'typescript'))
+assert(vim.tbl_contains(packs.servers(), 'pyright'))
+assert(not vim.tbl_contains(packs.servers(), 'dartls'))
+assert(not vim.tbl_contains(packs.servers(), 'ts_ls'))
+for _, path in ipairs(vim.fn.glob(repo .. '/dot_config/nvim/**/*.lua', false, true)) do
+  assert(loadfile(path))
+end
+print('Lua feature packs and syntax verified')

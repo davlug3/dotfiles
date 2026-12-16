@@ -7,8 +7,8 @@ set -Eeuo pipefail
 PACKAGES=(
   git
   ripgrep
-  tree-sitter
-  vim
+{{ if dig "install_nvim" true . }}  tree-sitter
+{{ end }}  vim
   clang
   make
   openssl

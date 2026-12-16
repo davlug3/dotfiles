@@ -6,10 +6,11 @@ local function setup()
   end
   _setup_done = true
   require('mason').setup()
+  local servers = require('config.ide_packs').servers()
   require('mason-lspconfig').setup({
-    ensure_installed = {}, -- Install on demand, not upfront
-    automatic_installation = true, -- Install when a server is requested
-    automatic_enable = { exclude = { 'dartls' } }, -- Dart is managed by flutter-tools
+    ensure_installed = servers,
+    -- Only selected packs auto-start; Dart is managed by flutter-tools.
+    automatic_enable = #servers > 0 and servers or false,
   })
 end
 
@@ -82,7 +83,7 @@ local function vue_typescript_tsdk()
   return nil
 end
 
-do
+if require('config.features').web then
   local plugin_location = vue_typescript_plugin_location()
   local plugins = {}
   if plugin_location then
@@ -102,7 +103,7 @@ do
   }
 end
 
-do
+if require('config.features').web then
   local tsdk = vue_typescript_tsdk()
   local init_options = {
     vue = {

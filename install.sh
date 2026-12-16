@@ -55,17 +55,6 @@ _pkg_install() {
     fi
 }
 
-install_neovim() {
-    if have nvim; then
-        echo ">>> neovim already installed; skipping"
-        return 0
-    fi
-    echo ">>> ensuring neovim..."
-    run_installer install-nvim
-    have nvim || { echo "error: neovim was not installed" >&2; return 1; }
-}
-
-
 install_starship() {
     if have starship; then
         echo ">>> starship already installed; skipping"
@@ -88,7 +77,6 @@ install_dependencies() {
     fi
 
     install_starship
-    install_neovim
 }
 
 print_banner() {
@@ -139,16 +127,32 @@ main() {
         if [ ! -d "$SOURCE_DIR" ]; then
             chezmoi init --apply "$local_repo"
         elif git -C "$SOURCE_DIR" remote get-url origin 2>/dev/null | grep -q 'davlug3/dotfiles'; then
-            chezmoi update
+            if [[ "${DOTFILES_SETUP_FEATURES:-}" == 1 ]]; then
+                chezmoi update --init
+            else
+                chezmoi update
+            fi
         else
+            if [[ "${DOTFILES_SETUP_FEATURES:-}" == 1 ]]; then
+                echo "Existing chezmoi source is not davlug3/dotfiles." >&2
+                exit 1
+            fi
             chezmoi apply
         fi
     else
         if [ ! -d "$SOURCE_DIR" ]; then
             chezmoi init --apply davlug3/dotfiles
         elif git -C "$SOURCE_DIR" remote get-url origin 2>/dev/null | grep -q 'davlug3/dotfiles'; then
-            chezmoi update
+            if [[ "${DOTFILES_SETUP_FEATURES:-}" == 1 ]]; then
+                chezmoi update --init
+            else
+                chezmoi update
+            fi
         else
+            if [[ "${DOTFILES_SETUP_FEATURES:-}" == 1 ]]; then
+                echo "Existing chezmoi source is not davlug3/dotfiles." >&2
+                exit 1
+            fi
             chezmoi apply
         fi
     fi

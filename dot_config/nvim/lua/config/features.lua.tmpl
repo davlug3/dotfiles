@@ -1,0 +1,13 @@
+-- Machine-local selections from chezmoi data. Reconfigure with ./setup.
+return {
+  nvim = {{ dig "install_nvim" true . }},
+  lilypond = {{ dig "install_lilypond" false . }},
+  flutter = {{ dig "ide_flutter" false . }},
+  web = {{ dig "ide_web" false . }},
+  python = {{ dig "ide_python" false . }},
+  php = {{ dig "ide_php" false . }},
+  go = {{ dig "ide_go" false . }},
+  rust = {{ dig "ide_rust" false . }},
+  cpp = {{ dig "ide_cpp" false . }},
+  devops = {{ dig "ide_devops" false . }},
+}

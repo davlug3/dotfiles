@@ -1,3 +1,7 @@
+-- Keep disabled Neovim configuration inert.
+if not require('config.features').nvim then
+  return
+end
 
 -- Diable netrw in favor of neo-tree
 vim.g.loaded_netrw = 1

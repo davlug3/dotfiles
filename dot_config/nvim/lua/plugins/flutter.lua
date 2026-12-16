@@ -3,6 +3,7 @@
 return {
   {
     'nvim-flutter/flutter-tools.nvim',
+    enabled = require('config.features').flutter,
     ft = { 'dart' },
     dependencies = {
       'nvim-lua/plenary.nvim',

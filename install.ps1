@@ -102,8 +102,10 @@ if ($localRepo) {
     if (-not (Test-Path (Join-Path $sourceDir '.git'))) {
         chezmoi init --apply $PSScriptRoot
     } elseif ($isOurRepo) {
-        try { chezmoi update } catch { chezmoi apply }
+        if ($env:DOTFILES_SETUP_FEATURES -eq "1") { chezmoi update --init } else { chezmoi update }
+        if ($LASTEXITCODE -ne 0) { throw "chezmoi update failed" }
     } else {
+        if ($env:DOTFILES_SETUP_FEATURES -eq "1") { throw "Existing chezmoi source is not davlug3/dotfiles." }
         chezmoi apply
     }
 } else {
@@ -111,8 +113,10 @@ if ($localRepo) {
     if (-not (Test-Path (Join-Path $sourceDir '.git'))) {
         chezmoi init --apply davlug3/dotfiles
     } elseif ($isOurRepo) {
-        try { chezmoi update } catch { chezmoi apply }
+        if ($env:DOTFILES_SETUP_FEATURES -eq "1") { chezmoi update --init } else { chezmoi update }
+        if ($LASTEXITCODE -ne 0) { throw "chezmoi update failed" }
     } else {
+        if ($env:DOTFILES_SETUP_FEATURES -eq "1") { throw "Existing chezmoi source is not davlug3/dotfiles." }
         chezmoi apply
     }
 }

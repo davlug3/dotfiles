@@ -3,16 +3,99 @@
 {{- $machine := promptChoiceOnce . "machine" "Machine type?" (list "personal" "work") -}}
 {{- $termux := env "TERMUX_VERSION" -}}
 
-{{- $installNvim := promptBoolOnce . "install_nvim" "Install neovim?" true -}}
-{{- $installLilypond := promptBoolOnce . "install_lilypond" "Install lilypond?" false -}}
+{{- $reconfigure := eq (env "DOTFILES_SETUP_FEATURES") "1" -}}
+{{- $install_nvim := dig "install_nvim" true . -}}
+{{- if $reconfigure -}}
+{{- $install_nvim = promptBool "Enable Neovim (base editor)?" $install_nvim -}}
+{{- else -}}
+{{- $install_nvim = promptBoolOnce . "install_nvim" "Enable Neovim (base editor)?" true -}}
+{{- end -}}
+{{- $install_lilypond := dig "install_lilypond" false . -}}
+{{- if $reconfigure -}}
+{{- $install_lilypond = promptBool "Enable LilyPond (music engraving)?" $install_lilypond -}}
+{{- else -}}
+{{- $install_lilypond = promptBoolOnce . "install_lilypond" "Enable LilyPond (music engraving)?" false -}}
+{{- end -}}
+{{- $ide_flutter := dig "ide_flutter" false . -}}
+{{- if $install_nvim -}}
+{{- if $reconfigure -}}
+{{- $ide_flutter = promptBool "Enable Flutter / Dart IDE?" $ide_flutter -}}
+{{- else -}}
+{{- $ide_flutter = promptBoolOnce . "ide_flutter" "Enable Flutter / Dart IDE?" false -}}
+{{- end -}}
+{{- end -}}
+{{- $ide_web := dig "ide_web" false . -}}
+{{- if $install_nvim -}}
+{{- if $reconfigure -}}
+{{- $ide_web = promptBool "Enable Web / JS / TS / Vue IDE?" $ide_web -}}
+{{- else -}}
+{{- $ide_web = promptBoolOnce . "ide_web" "Enable Web / JS / TS / Vue IDE?" false -}}
+{{- end -}}
+{{- end -}}
+{{- $ide_python := dig "ide_python" false . -}}
+{{- if $install_nvim -}}
+{{- if $reconfigure -}}
+{{- $ide_python = promptBool "Enable Python IDE?" $ide_python -}}
+{{- else -}}
+{{- $ide_python = promptBoolOnce . "ide_python" "Enable Python IDE?" false -}}
+{{- end -}}
+{{- end -}}
+{{- $ide_php := dig "ide_php" false . -}}
+{{- if $install_nvim -}}
+{{- if $reconfigure -}}
+{{- $ide_php = promptBool "Enable PHP / Laravel IDE?" $ide_php -}}
+{{- else -}}
+{{- $ide_php = promptBoolOnce . "ide_php" "Enable PHP / Laravel IDE?" false -}}
+{{- end -}}
+{{- end -}}
+{{- $ide_go := dig "ide_go" false . -}}
+{{- if $install_nvim -}}
+{{- if $reconfigure -}}
+{{- $ide_go = promptBool "Enable Go IDE?" $ide_go -}}
+{{- else -}}
+{{- $ide_go = promptBoolOnce . "ide_go" "Enable Go IDE?" false -}}
+{{- end -}}
+{{- end -}}
+{{- $ide_rust := dig "ide_rust" false . -}}
+{{- if $install_nvim -}}
+{{- if $reconfigure -}}
+{{- $ide_rust = promptBool "Enable Rust IDE?" $ide_rust -}}
+{{- else -}}
+{{- $ide_rust = promptBoolOnce . "ide_rust" "Enable Rust IDE?" false -}}
+{{- end -}}
+{{- end -}}
+{{- $ide_cpp := dig "ide_cpp" false . -}}
+{{- if $install_nvim -}}
+{{- if $reconfigure -}}
+{{- $ide_cpp = promptBool "Enable C / C++ IDE?" $ide_cpp -}}
+{{- else -}}
+{{- $ide_cpp = promptBoolOnce . "ide_cpp" "Enable C / C++ IDE?" false -}}
+{{- end -}}
+{{- end -}}
+{{- $ide_devops := dig "ide_devops" false . -}}
+{{- if $install_nvim -}}
+{{- if $reconfigure -}}
+{{- $ide_devops = promptBool "Enable Shell / YAML / Docker / Terraform IDE?" $ide_devops -}}
+{{- else -}}
+{{- $ide_devops = promptBoolOnce . "ide_devops" "Enable Shell / YAML / Docker / Terraform IDE?" false -}}
+{{- end -}}
+{{- end -}}
 
 [data]
     email = {{ $email | quote }}
     name = {{ $name | quote }}
     machine = {{ $machine | quote }}
     termux = {{ if $termux }}true{{ else }}false{{ end }}
-    install_nvim = {{ $installNvim }}
-    install_lilypond = {{ $installLilypond }}
+    install_nvim = {{ $install_nvim }}
+    install_lilypond = {{ $install_lilypond }}
+    ide_flutter = {{ $ide_flutter }}
+    ide_web = {{ $ide_web }}
+    ide_python = {{ $ide_python }}
+    ide_php = {{ $ide_php }}
+    ide_go = {{ $ide_go }}
+    ide_rust = {{ $ide_rust }}
+    ide_cpp = {{ $ide_cpp }}
+    ide_devops = {{ $ide_devops }}
 
 [git]
     autoCommit = false

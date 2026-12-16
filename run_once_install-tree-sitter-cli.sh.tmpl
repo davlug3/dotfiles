@@ -1,4 +1,4 @@
-{{- if ne .chezmoi.os "windows" -}}
+{{- if and (dig "install_nvim" true .) (ne .chezmoi.os "windows") -}}
 {{- if env "TERMUX_VERSION" -}}
 {{- /* tree-sitter is installed via `pkg install tree-sitter` in the Termux deps script */ -}}
 {{- else -}}

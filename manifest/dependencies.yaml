@@ -54,3 +54,8 @@ nvim-treesitter:
   version: latest
   description: Syntax highlighting engine for nvim.
   url: "https://github.com/nvim-treesitter/nvim-treesitter"
+
+lilypond:
+  type: pkg-manager
+  version: latest
+  description: Music engraving and notation compiler.

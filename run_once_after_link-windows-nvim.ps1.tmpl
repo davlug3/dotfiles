@@ -1,4 +1,4 @@
-{{- if eq .chezmoi.os "windows" -}}
+{{- if and (dig "install_nvim" true .) (eq .chezmoi.os "windows") -}}
 # Windows nvim reads its config from %LOCALAPPDATA%\nvim (not ~/.config/nvim).
 # Link that path to the chezmoi-managed ~/.config/nvim so edits stay in sync.
 $ErrorActionPreference = 'Stop'

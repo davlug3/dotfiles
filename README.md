@@ -60,11 +60,39 @@ Installs chezmoi (winget, falling back to the official installer) and runs `chez
 
 Note: Neovim is pinned to **v0.12.6** and installed from the official release tarball (the distro `apt` version is too old for this config). `~/installers/refresh-nvim-plugins.sh` refreshes lazy.nvim, Mason and nvim-treesitter once after an upgrade; it is a no-op on later runs. nvim-treesitter parsers also install automatically on first launch (needs a `cc`/clang compiler).
 
+### Select optional features
+
+From your dotfiles checkout, run:
+
+```bash
+cd "$(chezmoi source-path)"
+./setup
+```
+
+On Windows run `.\setup.ps1` from the source directory.
+
+Setup asks whether to enable Neovim, LilyPond, and the language packs below. The language prompts appear only when Neovim is enabled. Choices default to your previous answers and are stored privately in the machine's chezmoi configuration. Normal `chezmoi update` and `chezmoi apply` reuse those choices. Run setup again to change them.
+
+| Feature | IDE language servers / support |
+| --- | --- |
+| Neovim | Base editor, completion, navigation and debugging infrastructure |
+| LilyPond | Compiler and Neovim music notation suite (when Neovim is enabled) |
+| Flutter / Dart | Flutter Tools, SDK language server, debugger, Dart/YAML parsers |
+| Web | TypeScript, Vue, HTML, CSS, JSON, Tailwind and Emmet |
+| Python | Pyright |
+| PHP | Intelephense, PHP and Blade highlighting |
+| Go | gopls |
+| Rust | rust-analyzer |
+| C / C++ | clangd |
+| DevOps | Bash, YAML, JSON, Docker, Terraform and HCL |
+
+Selected IDE plugins and parsers install on the first Neovim launch; selected Mason servers install when LSP setup runs. Install the corresponding language runtimes and toolchains separately. Unchecking a pack stops its automatic plugin/LSP setup; previously downloaded tools, caches and parsers are not actively uninstalled. Unchecking Neovim leaves its managed config inert instead of deleting the editor or user data. Existing users should run setup once to opt into their preferred language packs.
+
 ### Flutter and Dart development in Neovim
 
 Install the Flutter SDK separately using the [official instructions](https://docs.flutter.dev/install/manual) and make sure `flutter` and `dart` are available on your PATH. On WSL, use a Flutter SDK installed inside WSL. The dotfiles do not install the SDK or the platform build tools automatically.
 
-After updating the dotfiles with `chezmoi update`, run `:Lazy install` in Neovim. Dart and YAML Tree-sitter parsers are included in the automatic parser install list. If highlighting is missing on the first launch, run `:TSInstall dart yaml` from an open Dart buffer and reopen it once installation finishes.
+Enable the Flutter / Dart IDE pack with `./setup`, then run `:Lazy install` in Neovim. Dart and YAML Tree-sitter parsers are included in the automatic parser install list. If highlighting is missing on the first launch, run `:TSInstall dart yaml` from an open Dart buffer and reopen it once installation finishes.
 
 From a Flutter project, run `flutter pub get` and open a Dart file (for example, `nvim lib/main.dart`). Use `:LspInfo` to check that the Dart language server is attached. Flutter Tools manages the SDK's language server rather than Mason, and uses the existing completion, LSP keymaps and DAP configuration.
 
@@ -181,8 +209,8 @@ All installers are idempotent: the handlers check for an existing executable/rep
 
 | Package | First-apply prompt | Default |
 |---------|-------------------|---------|
-| neovim | `Install neovim?` | Yes |
-| lilypond | `Install lilypond?` | No |
+| neovim | `Enable Neovim (base editor)?` | Yes |
+| lilypond | `Enable LilyPond (music engraving)?` | No |
 | starship | none (always installed, shell rc depends on it) | — |
 
 ### Run-once Scripts
