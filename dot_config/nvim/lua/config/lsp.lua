@@ -9,7 +9,7 @@ local function setup()
   require('mason-lspconfig').setup({
     ensure_installed = {}, -- Install on demand, not upfront
     automatic_installation = true, -- Install when a server is requested
-    automatic_enable = true, -- Auto-enable servers when installed
+    automatic_enable = { exclude = { 'dartls' } }, -- Dart is managed by flutter-tools
   })
 end
 
