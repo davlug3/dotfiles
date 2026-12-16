@@ -222,7 +222,6 @@ Scripts prefixed with `run_once_` execute automatically on first `chezmoi apply`
 Currently runs:
 
 - **vim-plug** — installs plugin manager and runs `PlugInstall`
-- **JetBrains Mono Nerd Font** — installs the font for Unix systems (desktop font cache on Linux/macOS, terminal font via `~/.termux/font.ttf` on Termux)
 - **ripgrep** — installs `rg` for fast Telescope live_grep (prebuilt binary on Linux/macOS, `pkg` on Termux, winget on Windows); Telescope falls back to native `grep` if rg is missing
 
 The `run_after_reconcile-features` scripts install or remove Neovim, LilyPond and Tree-sitter CLI on every apply according to the saved feature selection, rather than relying on run-once installers.
