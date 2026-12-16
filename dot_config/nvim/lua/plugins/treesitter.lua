@@ -23,6 +23,8 @@ return {
         'query',
         'markdown',
         'markdown_inline',
+        'dart',
+        'yaml',
       }
 
       -- Try to install common parsers if missing (non-blocking)
