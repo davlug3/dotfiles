@@ -1,0 +1,10 @@
+install_nvim	true	Neovim	Base editor, navigation, completion and debugging
+install_lilypond	false	LilyPond	Music notation compiler and editor integration
+ide_flutter	false	Flutter / Dart	Flutter Tools, Dart LSP and syntax
+ide_web	false	Web / JavaScript / TypeScript / Vue	Web LSPs and Emmet
+ide_python	false	Python	Pyright and syntax
+ide_php	false	PHP / Laravel	Intelephense and Blade syntax
+ide_go	false	Go	gopls and syntax
+ide_rust	false	Rust	rust-analyzer and syntax
+ide_cpp	false	C / C++	clangd and syntax
+ide_devops	false	DevOps / Docker / Terraform	Shell, YAML, Docker and Terraform LSPs

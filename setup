@@ -1,8 +1,23 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-export DOTFILES_SETUP_FEATURES=1
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# Reconfigure the current managed checkout without pulling or touching Git.
+export DOTFILES_SETUP_FEATURES=1
+unset DOTFILES_SETUP_SELECTION
+if [[ "${1:-}" == --plain ]]; then
+    shift
+elif [[ -t 0 && -t 2 && "${TERM:-dumb}" != dumb ]]; then
+    set +e
+    selected="$(bash "$repo/setup-ui/menu.sh")"
+    status=$?
+    set -e
+    if (( status != 0 )); then
+        if (( status == 130 )); then echo "Setup cancelled; no changes applied." >&2; fi
+        exit "$status"
+    fi
+    export DOTFILES_SETUP_SELECTION="${selected:-none}"
+else
+    echo "No interactive terminal available; using plain prompts." >&2
+fi
 if command -v chezmoi >/dev/null 2>&1 && [[ "$(chezmoi source-path 2>/dev/null)" == "$repo" ]]; then
     exec chezmoi init --apply "$@"
 fi

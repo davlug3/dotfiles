@@ -27,4 +27,16 @@ test -z "$(chez execute-template < "$repo/run_once_install-neovim.sh.tmpl")"
 test -z "$(chez execute-template < "$repo/run_once_install-tree-sitter-cli.sh.tmpl")"
 chez execute-template < "$repo/dot_config/nvim/lua/config/features.lua.tmpl" > "$temp/lua/config/features.lua"
 grep -q 'nvim = false' "$temp/lua/config/features.lua"
+# TUI choices are explicit, so no feature prompts occur. Empty selection uses 'none'.
+DOTFILES_SETUP_SELECTION=install_nvim,ide_flutter,ide_web chez init --no-tty --promptDefaults
+grep -q 'install_nvim = true' "$temp/chezmoi.toml"
+grep -q 'ide_flutter = true' "$temp/chezmoi.toml"
+grep -q 'ide_web = true' "$temp/chezmoi.toml"
+grep -q 'ide_python = false' "$temp/chezmoi.toml"
+DOTFILES_SETUP_SELECTION=ide_flutter chez init --no-tty --promptDefaults
+grep -q 'install_nvim = false' "$temp/chezmoi.toml"
+grep -q 'ide_flutter = true' "$temp/chezmoi.toml"
+DOTFILES_SETUP_SELECTION=none chez init --no-tty --promptDefaults
+grep -q 'install_nvim = false' "$temp/chezmoi.toml"
+grep -q 'ide_flutter = false' "$temp/chezmoi.toml"
 echo 'Feature selection tests passed.'

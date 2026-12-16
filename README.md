@@ -71,7 +71,7 @@ cd "$(chezmoi source-path)"
 
 On Windows run `.\setup.ps1` from the source directory.
 
-Setup asks whether to enable Neovim, LilyPond, and the language packs below. The language prompts appear only when Neovim is enabled. Choices default to your previous answers and are stored privately in the machine's chezmoi configuration. Normal `chezmoi update` and `chezmoi apply` reuse those choices. Run setup again to change them.
+Setup opens a keyboard-driven checkbox menu. Use Up/Down (or j/k) to navigate, Space to toggle, Enter to apply, and Esc or q to cancel without changes. Language packs are inactive while Neovim is off; their selections are retained. Choices start from the previous answers and are stored privately in the machine's chezmoi configuration. For sequential prompts, run `./setup --plain` (Windows: `.\setup.ps1 -Plain`). Normal `chezmoi update` and `chezmoi apply` reuse those choices. Run setup again to change them.
 
 | Feature | IDE language servers / support |
 | --- | --- |
