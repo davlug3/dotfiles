@@ -86,7 +86,9 @@ Setup opens a keyboard-driven checkbox menu. Use Up/Down (or j/k) to navigate, S
 | C / C++ | clangd |
 | DevOps | Bash, YAML, JSON, Docker, Terraform and HCL |
 
-Selected IDE plugins and parsers install on the first Neovim launch; selected Mason servers install when LSP setup runs. Install the corresponding language runtimes and toolchains separately. Unchecking a pack stops its automatic plugin/LSP setup; previously downloaded tools, caches and parsers are not actively uninstalled. Unchecking Neovim leaves its managed config inert instead of deleting the editor or user data. Existing users should run setup once to opt into their preferred language packs.
+Selected IDE plugins and parsers install on the first Neovim launch; selected Mason servers install when LSP setup runs. Install the corresponding language runtimes and toolchains separately. Unchecking a previously enabled pack uninstalls its managed Lazy plugins, Mason packages and Tree-sitter parsers that no other selected pack needs. Unchecking Neovim removes the managed editor and Tree-sitter CLI if the repository installed them, together with the previously enabled managed IDE components. Unchecking LilyPond removes the managed compiler and its Neovim plugin. Re-enabling installs missing system packages again; the IDE components reinstall when Neovim starts. Existing managed configuration stays intact and Neovim config is inert while disabled.
+
+Setup tracks ownership of newly installed system packages in machine-local state. It recognizes the exact legacy Neovim archive wrapper, but retains independently installed packages and older package-manager installs without ownership records. Language SDKs (including Flutter), project files, unrelated Neovim packages and personal data are not removed. Review your TUI selection before pressing Enter; close other Neovim processes before changing IDE packs. A package-removal failure is reported and can be retried by running setup again.
 
 ### Flutter and Dart development in Neovim
 
@@ -221,10 +223,9 @@ Currently runs:
 
 - **vim-plug** — installs plugin manager and runs `PlugInstall`
 - **JetBrains Mono Nerd Font** — installs the font for Unix systems (desktop font cache on Linux/macOS, terminal font via `~/.termux/font.ttf` on Termux)
-- **neovim** — gated on the `Install neovim?` prompt; delegates to `~/installers/install-nvim.sh`
-- **lilypond** — gated on the `Install lilypond?` prompt; delegates to `~/installers/install-lilypond.sh`
 - **ripgrep** — installs `rg` for fast Telescope live_grep (prebuilt binary on Linux/macOS, `pkg` on Termux, winget on Windows); Telescope falls back to native `grep` if rg is missing
-- **tree-sitter CLI** — installs the `tree-sitter` binary needed by nvim-treesitter (prebuilt binary, with pinned/npm fallbacks)
+
+The `run_after_reconcile-features` scripts install or remove Neovim, LilyPond and Tree-sitter CLI on every apply according to the saved feature selection, rather than relying on run-once installers.
 
 ### Starship prompt
 

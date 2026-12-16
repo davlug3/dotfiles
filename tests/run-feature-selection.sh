@@ -23,8 +23,9 @@ fi
 DOTFILES_SETUP_FEATURES=1 chez init --no-tty --promptDefaults --promptBool 'Enable Neovim (base editor)?=false,Enable LilyPond (music engraving)?=false'
 grep -q 'install_nvim = false' "$temp/chezmoi.toml"
 # Existing feature preferences are retained, but the disabled editor isn't installed.
-test -z "$(chez execute-template < "$repo/run_once_install-neovim.sh.tmpl")"
-test -z "$(chez execute-template < "$repo/run_once_install-tree-sitter-cli.sh.tmpl")"
+rendered="$(chez execute-template < "$repo/run_after_reconcile-features.sh.tmpl")"
+! grep -q "DOTFILES_DESIRED='install_nvim," <<< "$rendered"
+grep -q 'reconcile-features.sh' <<< "$rendered"
 chez execute-template < "$repo/dot_config/nvim/lua/config/features.lua.tmpl" > "$temp/lua/config/features.lua"
 grep -q 'nvim = false' "$temp/lua/config/features.lua"
 # TUI choices are explicit, so no feature prompts occur. Empty selection uses 'none'.

@@ -1,0 +1,11 @@
+{{- if ne .chezmoi.os "windows" -}}
+{{- if env "TERMUX_VERSION" -}}
+#!/data/data/com.termux/files/usr/bin/env bash
+{{- else -}}
+#!/usr/bin/env bash
+{{ end }}
+set -Eeuo pipefail
+export DOTFILES_DESIRED='{{ if dig "install_nvim" true . }}install_nvim,{{ end }}{{ if dig "install_lilypond" false . }}install_lilypond,{{ end }}{{ if dig "ide_flutter" false . }}ide_flutter,{{ end }}{{ if dig "ide_web" false . }}ide_web,{{ end }}{{ if dig "ide_python" false . }}ide_python,{{ end }}{{ if dig "ide_php" false . }}ide_php,{{ end }}{{ if dig "ide_go" false . }}ide_go,{{ end }}{{ if dig "ide_rust" false . }}ide_rust,{{ end }}{{ if dig "ide_cpp" false . }}ide_cpp,{{ end }}{{ if dig "ide_devops" false . }}ide_devops,{{ end }}'
+src="$(chezmoi source-path)"
+exec bash "$src/installers/reconcile-features.sh"
+{{- end -}}

@@ -18,6 +18,11 @@ elif [[ -t 0 && -t 2 && "${TERM:-dumb}" != dumb ]]; then
 else
     echo "No interactive terminal available; using plain prompts." >&2
 fi
+unset DOTFILES_PREVIOUS_SELECTION
+if command -v chezmoi >/dev/null 2>&1; then
+    prior_template='{{ if hasKey . "install_nvim" }}{{ if dig "install_nvim" true . }}install_nvim,{{ end }}{{ if dig "install_lilypond" false . }}install_lilypond,{{ end }}{{ if dig "ide_flutter" false . }}ide_flutter,{{ end }}{{ if dig "ide_web" false . }}ide_web,{{ end }}{{ if dig "ide_python" false . }}ide_python,{{ end }}{{ if dig "ide_php" false . }}ide_php,{{ end }}{{ if dig "ide_go" false . }}ide_go,{{ end }}{{ if dig "ide_rust" false . }}ide_rust,{{ end }}{{ if dig "ide_cpp" false . }}ide_cpp,{{ end }}{{ if dig "ide_devops" false . }}ide_devops,{{ end }}{{ end }}'
+    export DOTFILES_PREVIOUS_SELECTION="$(chezmoi execute-template "$prior_template")"
+fi
 if command -v chezmoi >/dev/null 2>&1 && [[ "$(chezmoi source-path 2>/dev/null)" == "$repo" ]]; then
     exec chezmoi init --apply "$@"
 fi
