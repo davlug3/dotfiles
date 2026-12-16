@@ -60,6 +60,23 @@ Installs chezmoi (winget, falling back to the official installer) and runs `chez
 
 Note: Neovim is pinned to **v0.12.6** and installed from the official release tarball (the distro `apt` version is too old for this config). `~/installers/refresh-nvim-plugins.sh` refreshes lazy.nvim, Mason and nvim-treesitter once after an upgrade; it is a no-op on later runs. nvim-treesitter parsers also install automatically on first launch (needs a `cc`/clang compiler).
 
+### Flutter and Dart development in Neovim
+
+Install the Flutter SDK separately using the [official instructions](https://docs.flutter.dev/install/manual) and make sure `flutter` and `dart` are available on your PATH. On WSL, use a Flutter SDK installed inside WSL. The dotfiles do not install the SDK or the platform build tools automatically.
+
+After updating the dotfiles with `chezmoi update`, run `:Lazy install` in Neovim. Dart and YAML Tree-sitter parsers are included in the automatic parser install list. If highlighting is missing on the first launch, run `:TSInstall dart yaml` from an open Dart buffer and reopen it once installation finishes.
+
+From a Flutter project, run `flutter pub get` and open a Dart file (for example, `nvim lib/main.dart`). Use `:LspInfo` to check that the Dart language server is attached. Flutter Tools manages the SDK's language server rather than Mason, and uses the existing completion, LSP keymaps and DAP configuration.
+
+Common Flutter commands:
+
+- `:FlutterDevices` — select a connected device.
+- `:FlutterRun` — start the application with debugger integration.
+- `:FlutterReload` — hot reload.
+- `:FlutterRestart` — hot restart.
+- `:FlutterOutlineToggle` — show or hide the widget outline.
+- `:FlutterQuit` — end the running session.
+
 On Linux/macOS, ripgrep (`rg`) is installed to `~/.local/bin` on first run for fast fuzzy finding with Telescope. On Termux and Windows (winget), ripgrep comes from the platform package manager. If ripgrep is unavailable, Telescope falls back to native `grep`.
 
 ---
