@@ -1,6 +1,8 @@
-# Reload the config with prefix + R (capital).
-# prefix + r is given to tmux-resurrect, the common convention, so the two
-# do not fight over the same key.
+# ============================================================================
+# TMUX CONFIGURATION
+# Managed by chezmoi
+# ============================================================================
+
 # --- General settings -------------------------------------------------------
 
 set -g default-terminal "tmux-256color"
@@ -8,44 +10,26 @@ set -g default-terminal "tmux-256color"
 setw -g mode-keys vi
 set -g status-keys vi
 
-# Mouse support for scrolling, selection and pane resizing.
 set -g mouse on
-
-# Increase scrollback history.
 set -g history-limit 50000
-
-# Notify applications when panes gain or lose focus.
 set -g focus-events on
-
-# OSC 52 clipboard integration.
 set -g set-clipboard on
-
-# Keep window numbers contiguous.
 set -g renumber-windows on
-
-# Switch to another session when the current session is destroyed,
-# if another session exists.
 set -g detach-on-destroy off
-
-# Allow applications to pass through terminal escape sequences.
 set -g allow-passthrough on
 
-# Reduce Escape key latency in Vim and Neovim.
 set -s escape-time 10
-
-# Allow repeated prefix-based commands.
 set -g repeat-time 600
 
-# Start window and pane numbering at 1.
 set -g base-index 1
 setw -g pane-base-index 1
 
 # --- Terminal capabilities --------------------------------------------------
 
-# Preserve tmux's built-in terminal feature detection.
-# Explicit array indexes prevent duplicate entries on configuration reload.
+# Preserve built-in terminal feature detection.
+# Explicit array indexes prevent duplicate entries on reload.
 
-# Windows Terminal, VS Code, Termux and other xterm-compatible terminals.
+# Windows Terminal, VS Code, Termux and xterm-compatible terminals.
 set -s terminal-features[100] 'xterm-256color:RGB'
 
 # Alacritty.
@@ -65,12 +49,9 @@ set -s terminal-features[105] 'tmux-256color:RGB'
 
 # --- Extended keyboard protocols --------------------------------------------
 
-# Extended keys are a server-wide setting, not a per-client setting.
-#
-# Keep disabled by default to avoid compatibility problems with
-# VS Code, Termux and applications such as OpenCode.
-#
-# Enable manually when needed in a compatible terminal.
+# Extended keys are a server-wide setting.
+# Disabled by default for compatibility with VS Code,
+# Termux and applications such as OpenCode.
 
 set -s extended-keys off
 set -s extended-keys-format csi-u
@@ -83,7 +64,7 @@ bind E if-shell -F '#{==:#{extended-keys},off}' \
 # --- Configuration reload ---------------------------------------------------
 
 # Prefix + R: Reload configuration.
-# Prefix + r: Restore session using tmux-resurrect.
+# Prefix + r: Restore session.
 
 unbind r
 unbind R
@@ -93,7 +74,6 @@ bind R source-file ~/.tmux.conf \; \
 
 # --- Pane navigation --------------------------------------------------------
 
-# Remove root-level bindings left by older configurations.
 # Preserve normal Ctrl+h/j/k/l behavior in shells and editors.
 
 unbind-key -n C-h
@@ -101,7 +81,7 @@ unbind-key -n C-j
 unbind-key -n C-k
 unbind-key -n C-l
 
-# Prefix + h/j/k/l: Vim-style pane navigation.
+# Prefix + h/j/k/l: Navigate panes.
 
 bind-key -r -T prefix h select-pane -L
 bind-key -r -T prefix j select-pane -D
@@ -115,23 +95,22 @@ bind-key -r J resize-pane -D 5
 bind-key -r K resize-pane -U 5
 bind-key -r L resize-pane -R 5
 
-# --- Pane and window creation ----------------------------------------------
+# --- Pane and window creation -----------------------------------------------
 
-# Preserve the current working directory when creating panes or windows.
+# Preserve the current working directory.
 
 bind-key % split-window -h -c "#{pane_current_path}"
 bind-key '"' split-window -v -c "#{pane_current_path}"
 
-# Alternative split shortcuts.
-bind-key | split-window -h -c "#{pane_current_path}"
+bind-key '|' split-window -h -c "#{pane_current_path}"
 bind-key - split-window -v -c "#{pane_current_path}"
 
 bind-key c new-window -c "#{pane_current_path}"
 
 # --- Copy mode --------------------------------------------------------------
 
-# Vi-style copy-mode bindings.
-# Native search bindings (/, ?, n, N and q) remain unchanged.
+# Vi-style selection and copying.
+# Native search bindings remain unchanged.
 
 bind-key -T copy-mode-vi v send-keys -X begin-selection
 bind-key -T copy-mode-vi V send-keys -X select-line
@@ -149,7 +128,6 @@ set -g pane-border-status top
 set -g pane-border-style 'fg=#6272a4,bg=#352540,bold'
 set -g pane-active-border-style 'fg=#50fa7b,underscore,overline'
 
-# Display pane index and current command.
 set -g pane-border-format ' #{pane_index} #{pane_current_command} '
 
 # --- Status bar -------------------------------------------------------------
@@ -166,8 +144,6 @@ set -g message-style 'fg=#f1fa8c,bg=#282a36,bold'
 set -g message-command-style 'fg=#f1fa8c,bg=#282a36'
 
 # --- Plugins ----------------------------------------------------------------
-
-# TPM reads individual @plugin declarations from this configuration file.
 
 set -g @plugin 'tmux-plugins/tpm'
 set -g @plugin 'dracula/tmux'
@@ -196,10 +172,12 @@ set -g @dracula-cpu-usage-label "CPU"
 
 # --- Session persistence ----------------------------------------------------
 
-# Save pane contents along with session layouts and working directories.
+# Save pane contents, layouts and working directories.
+
 set -g @resurrect-capture-pane-contents 'on'
 
-# Restore Vim and Neovim sessions when session files are available.
+# Restore Vim and Neovim sessions when available.
+
 set -g @resurrect-strategy-vim 'session'
 set -g @resurrect-strategy-nvim 'session'
 
@@ -209,10 +187,12 @@ set -g @resurrect-strategy-nvim 'session'
 set -g @resurrect-save 'C-s'
 set -g @resurrect-restore 'C-r r'
 
-# Restore saved sessions when the tmux server starts.
+# Automatically restore saved sessions when tmux starts.
+
 set -g @continuum-restore 'on'
 
 # Automatically save sessions every 10 minutes.
+
 set -g @continuum-save-interval '10'
 
 # --- TPM bootstrap ----------------------------------------------------------
@@ -222,7 +202,6 @@ set -g @continuum-save-interval '10'
 if-shell 'test ! -d "$HOME/.tmux/plugins/tpm"' \
     'run-shell "git clone https://github.com/tmux-plugins/tpm \"$HOME/.tmux/plugins/tpm\" && \"$HOME/.tmux/plugins/tpm/bin/install_plugins\""'
 
-# Initialize TPM.
-# This must remain at the bottom of the configuration.
+# Initialize TPM only once, at the bottom.
 
 run-shell '~/.tmux/plugins/tpm/tpm'
