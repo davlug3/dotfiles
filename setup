@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+print_banner() {
+echo "    _____  _____  __ __  ____   __ __  _____  _____  "
+echo "   |  _  \/  _  \/  |  \/  _/  /  |  \/   __\/  _  \ "
+echo "   |  |  ||  _  |\  |  /|  |---|  |  ||  |_ |>-<_  < "
+echo "   |_____/\__|__/ \___/ \_____/\_____/\_____/\_____/ "
+
+echo "  initializing dotfiles setup..."
+echo ""
+}
+print_banner >&2
 export DOTFILES_SETUP_FEATURES=1
 unset DOTFILES_SETUP_SELECTION
 if [[ "${1:-}" == --plain ]]; then
